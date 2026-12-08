@@ -3,7 +3,7 @@ defined('BASEPATH') or exit('No direct script access allowed');
 
 class Keranjang_produk_model extends CI_Model
 {
-    
+
     private $_table = "keranjang_produk";
 
     // Ambil semua data keranjang_produk
@@ -15,9 +15,9 @@ class Keranjang_produk_model extends CI_Model
 
     public function get_by_produk_keranjang($keranjang_id, $produk_id)
     {
-        return $this->db->get_where('keranjang_produk', [
-            'keranjang_id' => $keranjang_id,
-            'produk_id' => $produk_id
+    return $this->db->get_where('keranjang_produk', [
+        'keranjang_id' => $keranjang_id,
+        'produk_id' => $produk_id
         ])->row_array();
     }
 

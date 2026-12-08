@@ -11,10 +11,14 @@ class Pelanggan_controller extends CI_Controller
 
 	public function login()
 	{
-		if ($this->session->has_userdata('pelanggan_login')) {
-			redirect(base_url());
-			die;
-		}
+		if ($this->session->userdata('pelanggan_login') && $this->session->userdata('pelanggan_id')) {
+            redirect(base_url());
+            die;
+        }
+        // Hapus sesi login lama yang belum menyimpan ID pelanggan.
+        if (!$this->session->userdata('pelanggan_id')) {
+            $this->session->unset_userdata(array('id', 'pelanggan_id', 'email', 'nama', 'pelanggan_login'));
+        }
 		$this->form_validation->set_rules('email', 'Email', 'required');
 		$this->form_validation->set_rules('password', 'Password', 'required');
 		if ($this->form_validation->run() !== FALSE) {
@@ -59,6 +63,7 @@ class Pelanggan_controller extends CI_Controller
 		if ($check) {
 			$session_data = array(
 				'id' => $check['id_pelanggan'],
+                'pelanggan_id' => $check['id_pelanggan'],
 				'email' => $check['email'],
 				'nama' => $check['nama_pelanggan'],
 				'pelanggan_login' => TRUE
@@ -144,7 +149,7 @@ private function __register()
 
 public function logout()
 {
-    $session_data = array('id', 'email', 'nama', 'pelanggan_login');
+    $session_data = array('id', 'pelanggan_id', 'email', 'nama', 'pelanggan_login');
 
     $this->session->unset_userdata($session_data);
 

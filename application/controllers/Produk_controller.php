@@ -15,12 +15,12 @@ class Produk_controller extends CI_Controller
     {
         if ($id == 0) {
             redirect('/');
-            die();
+            die; 
         }
         $produk = $this->produk_model->get_by_id($id);
         if (!$produk) {
             redirect('/');
-            die();
+            die;
         }
         $data['produk'] = $produk;
         $data['list_gambar'] = $this->produk_gambar_model->get_by_produk_id($id);

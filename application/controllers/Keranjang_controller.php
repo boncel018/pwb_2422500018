@@ -10,15 +10,18 @@ class Keranjang_controller extends CI_Controller
         $this->load->model('keranjang_produk_model');
         $this->load->model('produk_model');
         $this->load->model('produk_gambar_model');
-        if (!$this->session->has_userdata('pelanggan_login')) {
+        if (
+            !$this->session->userdata('pelanggan_login') ||
+            !$this->session->userdata('pelanggan_id')
+        ) {
             redirect('login');
-            die;
+            exit;
         }
     }
 
-    public function index()
+    public function index() 
     {
-        $pelanggan_id = $this->session->userdata('id');
+        $pelanggan_id = $this->session->userdata('pelanggan_id');
         $keranjang = $this->keranjang_model->get_by_pelanggan($pelanggan_id);
         if($keranjang) {
             // jika ada keranjang, ambil data produk dari keranjang produk berdasarkan id_keranjang.
@@ -53,16 +56,16 @@ class Keranjang_controller extends CI_Controller
             echo "keranjang kosong";
             $this->session->set_flashdata('message', '
                 <div class="alert alert-danger d-flex align-items-center alert-dismissible fade show" role="alert">
-                    <svg class="bi flex-shrink-0 me-2" width="24" height="24" role="img"
-                        aria-label="Danger:"> <use xlink:href="#exclamation-triangle-fill" />
+                    <svg class="bi flex-shrink-0 me-2" width="24" height="24" role="img" aria-label="Danger:">
+                        <use xlink:href="#exclamation-triangle-fill" />
                     </svg>
+                    <div>
+                        Keranjang kosong!!
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                 </div>
-                Keranjang kosong!!
-                </div>
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-        ');
-        redirect(base_url());
+                ');
+            redirect(base_url());
         }
     }
 
@@ -71,17 +74,23 @@ class Keranjang_controller extends CI_Controller
         $this->form_validation->set_rules('id_produk', 'ID produk', 'required');
         $this->form_validation->set_rules('jumlah', 'Jumlah', 'required');
         if ($this->form_validation->run() !== FALSE) {
-            $this->___tambah_produk_keranjang();
+            $this->__tambah_produk_keranjang();
         } else {
             redirect(base_url());
         }
     }
 
-    private function ___tambah_produk_keranjang()
+    private function __tambah_produk_keranjang()
     {
         $id_produk = $this->input->post('id_produk');
         $jumlah = $this->input->post('jumlah');
-        $pelanggan_id = $this->session->userdata('id');
+        $pelanggan_id = $this->session->userdata('pelanggan_id');
+
+        if (empty($pelanggan_id)) {
+            $this->session->set_flashdata('message', 'Sesi pelanggan tidak ditemukan. Silakan login kembali.');
+            redirect('login');
+            return;
+        }
 
         $produk = $this->produk_model->get_by_id($id_produk);
         if (!$produk || $produk['stok'] < $jumlah) {
@@ -96,11 +105,11 @@ class Keranjang_controller extends CI_Controller
         }
 
         $keranjang = $this->keranjang_model->get_by_pelanggan($pelanggan_id);
-
+        
         if (!$keranjang) {
             $this->db->insert('keranjang', [
                 'pelanggan_id' => $pelanggan_id,
-                'total' => 0
+                'total' => 0 
             ]);
             $keranjang_id = $this->db->insert_id();
         } else {
@@ -113,7 +122,7 @@ class Keranjang_controller extends CI_Controller
             $jumlah_baru = $produk_di_keranjang['jumlah'] + $jumlah;
             $this->keranjang_produk_model->ubah(['jumlah' => $jumlah_baru], $produk_di_keranjang['id_keranjang_produk']);
         } else {
-                $this->keranjang_produk_model->tambah([
+            $this->keranjang_produk_model->tambah([
                 'keranjang_id' => $keranjang_id,
                 'produk_id' => $id_produk,
                 'jumlah' => $jumlah
@@ -172,8 +181,8 @@ class Keranjang_controller extends CI_Controller
             redirect(base_url('keranjang'));
             return;
         }
-
-        // cek stok produk
+        
+        // cek stok produk  
         $produk = $this->produk_model->get_by_id($id_produk);
         if (!$produk || $produk['stok'] < $jumlah) {
             $this->session->set_flashdata('message', '
@@ -190,7 +199,7 @@ class Keranjang_controller extends CI_Controller
         // hitung total harga produk di keranjang
         $keranjang_id = $keranjang_produk['keranjang_id'];
         $keranjang_produk = $this->keranjang_produk_model->get_by_keranjang($keranjang_id);
-        $total = 0;
+        $total = 0; 
         foreach ($keranjang_produk as $item) {
             $produk_data = $this->produk_model->get_by_id($item['produk_id']);
             if ($produk_data) {
@@ -205,7 +214,7 @@ class Keranjang_controller extends CI_Controller
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
         ');
-        redirect(base_url('keranjang'));
+        redirect(base_url('keranjang'));        
     }
 
     public function hapus_produk_keranjang()
@@ -249,7 +258,7 @@ class Keranjang_controller extends CI_Controller
             redirect(base_url('keranjang'));
             return;
         }
-        $total = 0;
+        $total = 0; 
         foreach ($keranjang_produk as $item) {
             $produk_data = $this->produk_model->get_by_id($item['produk_id']);
             if ($produk_data) {

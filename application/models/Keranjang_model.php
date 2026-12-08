@@ -3,7 +3,7 @@ defined('BASEPATH') or exit('No direct script access allowed');
 
 class Keranjang_model extends CI_Model
 {
-    
+
     private $_table = "keranjang";
 
     public function get_all()

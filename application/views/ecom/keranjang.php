@@ -76,7 +76,7 @@
                     <td>Rp <?= number_format($item['harga'] * $item['jumlah']) ?></td>
                     <td>
                         <form action="<?= base_url('keranjang/hapus') ?>" method="post" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus produk ini dari keranjang?');">
-                            <input type="hidden" name="id_keranjang_produk" value="<?= $item['id_keranjang_produk']?>">
+                            <input type="hidden" name="id_keranjang_produk" value="<?= $item['id_keranjang_produk'] ?>">
                             <button type="submit" class="btn btn-sm btn-danger" title="Hapus">
                                 <i class="fas fa-trash"></i>
                             </button>
@@ -93,7 +93,7 @@
                     <td><strong>Rp <?= number_format($total) ?></strong></td>
                     <td>
                         <form action="<?= base_url('pesanan/tambah') ?>" method="post" onsubmit="return confirm('Yakin ingin checkout?');">
-                            <input type="hidden" name="keranjang_id" value="<?= $keranjang_id ?>">
+                                <input type="hidden" name="keranjang_id" value="<?= $keranjang_id ?>">
                             <button type="submit" class="btn btn-success btn-sm">Checkout</button>
                         </form>
                     </td>
