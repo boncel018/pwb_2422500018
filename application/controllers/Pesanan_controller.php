@@ -6,6 +6,7 @@ class Pesanan_controller extends CI_Controller
     public function __construct()
     {
         parent::__construct();
+        date_default_timezone_set('Asia/Jakarta');
         $this->load->model('keranjang_model');
         $this->load->model('keranjang_produk_model');
         $this->load->model('produk_model');
@@ -47,6 +48,13 @@ class Pesanan_controller extends CI_Controller
                     $produk_data[] = $produk_item;
                 }
             }
+            // Ambil status pembayaran berdasarkan ID pesanan
+            $pembayaran = $this->pembayaran_model->get_by_pesanan($id_pesanan);
+
+            $item['status_pembayaran'] = $pembayaran
+            ? trim($pembayaran['status'])
+            : null;
+
             $item['produk'] = $produk_data;
             $data['pesanan'][] = $item;
         }

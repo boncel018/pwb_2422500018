@@ -77,9 +77,23 @@
                 <small class="text-muted">Total Pesanan</small><br>
                 <strong class="text-primary">Rp <?= number_format($order['total_pesanan']) ?></strong>
             </div>
-            <div>
-                <button class="btn btn-secondary btn-sm" disabled>Sudah Bayar</button>
-            </div>
+           <div>
+    <?php if (isset($order['status_pembayaran']) &&
+              $order['status_pembayaran'] == 'Bayar'): ?>
+
+        <button class="btn btn-secondary btn-sm" disabled>
+            Sudah Bayar
+        </button>
+
+    <?php else: ?>
+
+        <a href="<?= base_url('pembayaran/' . $order['id_pesanan']) ?>"
+           class="btn btn-success btn-sm">
+            Bayar Pesanan
+        </a>
+
+    <?php endif; ?>
+</div>
         </div>
     </div>
     <?php endforeach; ?>

@@ -24,9 +24,11 @@ class Pesanan_produk_model extends CI_Model
     }
 
     public function get_detailpesanan($id_pesanan)
-    {
-        $this->db->from($this->_table);
-        $this->db->join('produk','produk.id_produk=pesanan_produk.produk_id');
-        return $this->db->get()->result_array();
-    }
+{
+    $this->db->select('pesanan_produk.*, produk.nama as nama_produk, produk.harga');
+    $this->db->from($this->_table);
+    $this->db->join('produk', 'produk.id_produk=pesanan_produk.produk_id');
+    $this->db->where('pesanan_produk.pesanan_id', $id_pesanan);
+    return $this->db->get()->result_array();
+}
 }
